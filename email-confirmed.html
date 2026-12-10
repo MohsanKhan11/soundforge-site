@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Email confirmed — SoundForge</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <div class="hero">
+      <img src="icon.png" alt="SoundForge app icon">
+      <h1 id="title">Email confirmed</h1>
+      <p class="updated" id="lead">Your SoundForge account is ready.</p>
+    </div>
+
+    <div id="phone" hidden>
+      <p style="text-align:center">Tap below to open SoundForge — you'll be signed in.</p>
+      <p style="text-align:center"><a class="btn" id="open" href="soundforge://auth/callback">Open SoundForge</a></p>
+    </div>
+    <p id="other" style="text-align:center">Open the SoundForge app on your phone and sign in with your email and password.</p>
+  </main>
+
+  <script>
+    // Supabase sends people here after they confirm their email or reset their password,
+    // with their sign-in details after "#". On a phone, pass them on to the app
+    // (soundforge://auth/callback), which signs the user in. They are never sent anywhere else.
+    (function () {
+      var hash = window.location.hash || '';
+      var params = new URLSearchParams(hash.slice(1));
+      var code = new URLSearchParams(window.location.search).get('code');
+      if (params.get('error_description')) {
+        document.getElementById('title').textContent = 'This link has expired';
+        document.getElementById('lead').textContent = 'Open SoundForge and sign in, or ask for a new email.';
+        return;
+      }
+      // Remove the sign-in details from the address bar
+      if (hash || window.location.search) history.replaceState(null, '', window.location.pathname);
+      var isPhone = /Android|iPhone|iPad/i.test(navigator.userAgent);
+      if ((params.get('access_token') || code) && isPhone) {
+        var appLink = 'soundforge://auth/callback' + (code ? '?code=' + encodeURIComponent(code) : hash);
+        document.getElementById('open').href = appLink;
+        document.getElementById('phone').hidden = false;
+        document.getElementById('other').hidden = true;
+        window.location.href = appLink;
+      }
+    })();
+  </script>
+</body>
+</html>
